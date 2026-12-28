@@ -1,0 +1,219 @@
+/* Royal maroon and gold invite. One column, phone first. */
+:root {
+  --wine: #2e0710;
+  --maroon: #4a0f1c;
+  --gold: #d9b56a;
+  --gold-hi: #f3dc9d;
+  --gold-lo: #a67c2e;
+  --ivory: #f7f0df;
+  --paper: #f4ead3;
+  --ink: #5a1a26;
+  --display: "Cinzel Decorative", "Cinzel", Georgia, serif;
+  --caps: Cinzel, Georgia, serif;
+  --body: "Cormorant Garamond", Georgia, serif;
+  --deva: "Tiro Devanagari Hindi", "Noto Serif Devanagari", serif;
+}
+
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+html.locked, html.locked body { overflow: hidden; }
+body {
+  margin: 0;
+  background: linear-gradient(rgba(46, 7, 16, .45), rgba(46, 7, 16, .45)), var(--wine) url("../assets/art/damask.webp") repeat;
+  background-size: auto, 420px;
+  color: var(--ivory);
+  font-family: var(--body);
+  font-size: 19px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+p, h1, h2, h3, figure, ol { margin: 0; padding: 0; }
+.deva { font-family: var(--deva); }
+.caps { font-family: var(--caps); font-size: 12px; letter-spacing: .32em; text-transform: uppercase; color: var(--gold); }
+.display { font-family: var(--display); font-weight: 400; font-size: clamp(28px, 8.4vw, 40px); line-height: 1.15; color: var(--ivory); text-wrap: balance; margin-top: 10px; }
+.sub { margin-top: 6px; font-size: 20px; color: var(--gold); }
+
+#petals { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; }
+
+.paper {
+  background:
+    radial-gradient(ellipse at 20% 85%, rgba(217, 181, 106, .12), transparent 40%),
+    radial-gradient(ellipse at 85% 20%, rgba(217, 181, 106, .10), transparent 40%),
+    radial-gradient(ellipse at 50% 30%, #fbf6e9, var(--paper));
+  color: var(--ink);
+}
+.paper .caps { color: var(--ink); }
+
+/* ---------- Opening: envelope ---------- */
+.gate {
+  position: fixed; inset: 0; z-index: 6;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 11vh 20px 8vh; text-align: center;
+  transition: opacity .9s ease, visibility 0s linear .9s;
+}
+.gate.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+.om { font-size: 22px; color: #8a5a14; }
+.gate .caps { margin-top: 12px; font-size: 13px; }
+.env { position: relative; width: min(88vw, 400px); aspect-ratio: 546 / 387; margin: auto 0; cursor: pointer; }
+.env-img { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; filter: drop-shadow(0 18px 22px rgba(60, 10, 20, .35)); transition: transform 1.1s cubic-bezier(.5, 0, .7, .4), opacity .9s ease .2s; }
+.env-card {
+  position: absolute; z-index: 1; left: 27%; top: 6%; width: 46%; aspect-ratio: 3 / 4;
+  background: url("../assets/art/arch.webp") center / cover; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 1.2s cubic-bezier(.2, .8, .2, 1);
+}
+.env-card span { font-family: var(--caps); font-size: 11px; line-height: 1.5; letter-spacing: .08em; color: var(--ink); text-transform: uppercase; }
+.seal {
+  position: absolute; z-index: 3; left: 50%; top: 55%; width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border: 0; border-radius: 50%; cursor: pointer; padding: 0;
+  background: radial-gradient(circle at 35% 30%, var(--gold-hi), var(--gold) 45%, var(--gold-lo));
+  box-shadow: 0 0 0 3px #7a1626, 0 0 0 5px var(--gold), 0 0 0 8px #7a1626, 0 0 0 9px var(--gold-lo), 0 6px 14px rgba(0, 0, 0, .45);
+  font-family: var(--caps); font-size: clamp(13px, 4vw, 18px); font-weight: 600; color: #6a1422; letter-spacing: .06em;
+  animation: pulse 2.2s ease-in-out infinite;
+  transition: transform .5s ease, opacity .5s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.seal:focus-visible { outline: 3px solid var(--ink); outline-offset: 12px; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 3px #7a1626, 0 0 0 5px var(--gold), 0 0 0 8px #7a1626, 0 0 0 9px var(--gold-lo), 0 0 26px 10px rgba(217, 181, 106, .6); } }
+.hint { font-style: italic; font-size: 20px; color: var(--ink); transition: opacity .4s; }
+
+.gate.s1 .seal { transform: translate(-50%, -50%) scale(1.6); opacity: 0; animation: none; }
+.gate.s1 .hint { opacity: 0; }
+.gate.s1 .env-card { transform: translateY(-74%); }
+.gate.s2 .env-img { transform: translateY(70vh); opacity: 0; }
+.gate.s2 .env-card { transform: translateY(-30%) scale(2.1); transition-duration: 1.1s; }
+
+/* ---------- Page ---------- */
+main { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; opacity: 0; transition: opacity 1s ease; box-shadow: 0 0 80px rgba(0, 0, 0, .5); }
+main.shown { opacity: 1; }
+section { position: relative; padding: 84px 22px; text-align: center; overflow: hidden; }
+
+/* Carved arch card: text sits on the cream centre of the painting */
+.archcard { position: relative; aspect-ratio: 3 / 4; background: url("../assets/art/arch.webp") center / cover; color: var(--ink); box-shadow: 0 14px 34px rgba(40, 6, 14, .45); }
+.archcard-in { position: absolute; inset: 27% 19% 15%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+
+/* Hero card */
+.hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 40px 12px 30px; border-bottom: 4px double var(--gold-lo); }
+.archcard.big { width: min(100%, 430px); }
+.card-top { font-size: 17px; color: #8a5a14; }
+.card-line { font-size: 15px; line-height: 1.3; font-style: italic; }
+.card-names { font-family: var(--display); font-weight: 700; font-size: clamp(25px, 7.6vw, 34px); line-height: 1.12; color: #6a1422; margin: 4px 0; }
+.card-names span { display: block; }
+.card-names .amp { font-family: var(--body); font-style: italic; font-weight: 400; font-size: .7em; color: #8a5a14; }
+.card-date { font-family: var(--caps); font-size: clamp(9.5px, 2.8vw, 12px); letter-spacing: .06em; white-space: nowrap; text-transform: uppercase; }
+.card-place { font-family: var(--caps); font-size: 10.5px; letter-spacing: .3em; text-transform: uppercase; color: #8a5a14; }
+.scrollcue { animation: nudge 2s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateY(6px); opacity: .5; } }
+
+/* Pictures: a frame that becomes a labelled slot if the file is missing */
+.pic { position: relative; overflow: hidden; }
+.pic img { width: 100%; height: 100%; object-fit: cover; }
+.pic.missing { background: var(--maroon); border: 1px dashed var(--gold); }
+.pic.missing img { display: none; }
+.pic.missing::after { content: "Add " attr(data-label); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--ivory); }
+.goldarch { border-radius: 999px 999px 10px 10px; border: 2px solid var(--gold); box-shadow: 0 0 0 6px var(--wine), 0 0 0 7px var(--gold-lo), 0 16px 30px rgba(0, 0, 0, .45); }
+.goldframe { border: 2px solid var(--gold); box-shadow: 0 0 0 6px var(--wine), 0 0 0 7px var(--gold-lo), 0 16px 30px rgba(0, 0, 0, .45); }
+
+/* Ganesha */
+.invoke { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.ganesha { width: min(74vw, 290px); aspect-ratio: 1 / 1.12; }
+.ganesha img { transform: scale(1.38); transform-origin: 50% 46%; }
+.shloka { font-size: 18px; line-height: 1.8; color: var(--gold-hi); }
+
+/* Save the date over the palace */
+.save { padding: 0; min-height: 720px; display: flex; align-items: flex-end; border-block: 4px double var(--gold-lo); }
+.save-art { position: absolute; inset: 0; background: url("../assets/art/palace.webp") center 30% / cover; }
+.save-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(46, 7, 16, .15), rgba(46, 7, 16, .1) 35%, rgba(46, 7, 16, .93) 72%); }
+.save-in { position: relative; width: 100%; padding: 0 20px 56px; }
+.count { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 28px; }
+.count div { display: flex; flex-direction: column; align-items: center; padding: 12px 2px; border: 1px solid rgba(217, 181, 106, .5); background: rgba(46, 7, 16, .55); }
+.count b { font-family: var(--caps); font-weight: 500; font-size: 30px; line-height: 1.1; color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+.count span { font-family: var(--caps); font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; margin-top: 4px; }
+.count i { font-style: normal; font-size: 13px; color: var(--gold); }
+
+/* Families */
+.invite-hin { max-width: 22ch; margin: 30px auto 10px; font-size: 22px; line-height: 1.6; color: var(--gold-hi); text-wrap: balance; }
+.invite-line { max-width: 30ch; margin: 0 auto; font-style: italic; text-wrap: balance; }
+.people { display: flex; flex-direction: column; align-items: center; gap: 26px; margin-top: 48px; }
+.person { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.person .pic { width: 210px; height: 276px; margin-bottom: 26px; }
+.person .pic img { transform: scale(1.14); transform-origin: 50% 42%; }
+.person h3 { font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.15; color: var(--gold-hi); overflow-wrap: anywhere; }
+.person .rel { margin-top: 10px; font-family: var(--caps); font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
+.person .rel .deva { font-size: 15px; letter-spacing: 0; }
+.person .who { font-size: 19px; line-height: 1.35; max-width: 26ch; }
+.and { font-family: var(--body); font-style: italic; font-size: 34px; color: var(--gold); }
+
+/* Couple */
+.couple { padding-top: 30px; }
+.couple .pic { aspect-ratio: 4 / 3; width: min(100%, 440px); margin: 0 auto; }
+.blessing { margin-top: 34px; font-size: 17px; line-height: 1.8; color: var(--gold-hi); }
+.message { max-width: 26ch; margin: 16px auto 0; font-style: italic; font-size: 23px; line-height: 1.35; text-wrap: balance; }
+
+/* Festivities: a row of arch cards to swipe through */
+.fest { padding-inline: 0; padding-bottom: 150px; }
+.cards { display: flex; gap: 18px; margin-top: 34px; padding: 10px 11vw 26px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.cards::-webkit-scrollbar { display: none; }
+.cards:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
+.cards .archcard { flex: none; width: min(78vw, 330px); scroll-snap-align: center; }
+.f-hin { font-size: 17px; color: #8a5a14; }
+.f-name { font-family: var(--display); font-weight: 700; font-size: clamp(21px, 6.2vw, 27px); line-height: 1.1; color: #6a1422; }
+.f-when { font-family: var(--caps); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.f-venue { font-size: 16px; line-height: 1.25; font-style: italic; }
+.archcard a { display: inline-flex; align-items: center; min-height: 40px; font-family: var(--caps); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #6a1422; }
+.arrows { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.arrows button { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--gold); background: transparent; color: var(--gold); font-size: 18px; cursor: pointer; }
+.arrows button:hover, .arrows button:focus-visible { background: var(--gold); color: var(--wine); outline: none; }
+.elephant { position: absolute; left: 0; bottom: 6px; width: 170px; height: auto; animation: walk 26s linear infinite; }
+@keyframes walk { from { transform: translateX(-180px) scaleX(-1); } to { transform: translateX(min(100vw, 560px)) scaleX(-1); } }
+
+/* Seven vows */
+.vows { background: radial-gradient(ellipse at 50% 34%, rgba(122, 22, 38, .75), transparent 62%); border-top: 4px double var(--gold-lo); }
+.ring { position: relative; width: 260px; height: 260px; margin: 34px auto 0; border-radius: 50%; border: 1px dashed rgba(217, 181, 106, .6); display: flex; align-items: center; justify-content: center; }
+.ring img { width: 196px; height: 196px; border-radius: 50%; object-fit: cover; border: 5px solid var(--ivory); box-shadow: 0 0 0 2px var(--gold), 0 0 40px rgba(243, 220, 157, .35); }
+.orbit { position: absolute; inset: -7px; border-radius: 50%; animation: spin 14s linear infinite; }
+.orbit::before { content: ""; position: absolute; left: 50%; top: 0; width: 13px; height: 13px; margin-left: -6px; border-radius: 50%; background: radial-gradient(var(--gold-hi), var(--gold)); box-shadow: 0 0 14px 4px rgba(243, 220, 157, .6); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.vowlist { list-style: none; max-width: 340px; margin: 40px auto 0; text-align: left; display: flex; flex-direction: column; gap: 20px; }
+.vowlist li { display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; }
+.vowlist .n { grid-row: span 2; font-family: var(--caps); font-size: 13px; color: var(--gold); padding-top: 5px; }
+.vowlist .h { font-family: var(--deva); font-size: 19px; color: var(--gold-hi); }
+.vowlist .t { font-size: 19px; line-height: 1.3; }
+
+/* Venue */
+.venue { border-top: 4px double var(--gold-lo); }
+.address { margin-top: 14px; font-size: 20px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 28px; padding: 0 30px; border: 1px solid var(--gold); color: var(--gold-hi); text-decoration: none; font-family: var(--caps); font-size: 12px; letter-spacing: .28em; text-transform: uppercase; transition: background .25s, color .25s; }
+.btn:hover, .btn:focus-visible { background: var(--gold); color: var(--wine); outline: none; }
+
+/* Closing */
+.closing { padding-bottom: 120px; }
+.medal { width: 104px; height: 104px; margin: 0 auto 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 30%, var(--gold-hi), var(--gold) 45%, var(--gold-lo)); box-shadow: 0 0 0 4px #7a1626, 0 0 0 6px var(--gold), 0 0 0 11px #7a1626, 0 0 0 12px var(--gold-lo), 0 0 44px rgba(217, 181, 106, .35); font-family: var(--caps); font-weight: 600; font-size: 20px; color: #6a1422; letter-spacing: .06em; }
+.closing-hindi { font-size: 26px; line-height: 1.5; color: var(--gold-hi); }
+.closing-en { margin-top: 8px; font-style: italic; font-size: 21px; }
+.names-end { margin: 22px 0 14px; color: var(--gold-hi); }
+.contact { margin-top: 26px; font-size: 18px; }
+.contact a { color: var(--gold-hi); }
+
+/* Music */
+.music { position: fixed; top: 14px; right: 14px; z-index: 8; width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid var(--gold); background: rgba(46, 7, 16, .85); color: var(--gold); cursor: pointer; }
+.music[hidden] { display: none; }
+.music[aria-pressed="false"] { opacity: .65; }
+
+/* Rise in on scroll (only when scripting runs) */
+.js .rv { opacity: 0; transform: translateY(24px); transition: opacity .9s ease, transform .9s ease; }
+.js .rv.in { opacity: 1; transform: none; }
+
+@media (min-width: 700px) {
+  .people { flex-direction: row; justify-content: center; align-items: flex-start; }
+  .people .and { align-self: center; }
+  .person { flex: 1; }
+  .cards { padding-inline: 115px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .rv { opacity: 1; transform: none; }
+  .elephant { transform: scaleX(-1); left: 16px; }
+}
