@@ -88,17 +88,18 @@ window.INVITE = {
   /* The wedding ceremony section */
   vowsLine: "Thursday, 11 February · Phere at 4:00 PM",
   vows: [
-    { hindi: "पहला वचन", text: "To nourish and provide for each other." },
-    { hindi: "दूसरा वचन", text: "To be each other's strength in every season." },
-    { hindi: "तीसरा वचन", text: "To earn with honesty and share with generosity." },
-    { hindi: "चौथा वचन", text: "To honour our elders and cherish our families." },
-    { hindi: "पाँचवाँ वचन", text: "To raise our children with love and good values." },
-    { hindi: "छठा वचन", text: "To care for each other's health and happiness." },
-    { hindi: "सातवाँ वचन", text: "To stay true friends and companions for life." }
+    { hindi: "पहला वचन", english: "First vow", text: "To nourish and provide for each other." },
+    { hindi: "दूसरा वचन", english: "Second vow", text: "To be each other's strength in every season." },
+    { hindi: "तीसरा वचन", english: "Third vow", text: "To earn with honesty and share with generosity." },
+    { hindi: "चौथा वचन", english: "Fourth vow", text: "To honour our elders and cherish our families." },
+    { hindi: "पाँचवाँ वचन", english: "Fifth vow", text: "To raise our children with love and good values." },
+    { hindi: "छठा वचन", english: "Sixth vow", text: "To care for each other's health and happiness." },
+    { hindi: "सातवाँ वचन", english: "Seventh vow", text: "To stay true friends and companions for life." }
   ],
 
   venue: {
-    note: "Where we gather on 9 February",
+    noteHindi: "समारोह स्थल",
+    note: "The venue · 9 February",
     name: "Grand Valley Garden",
     address: ["A-5, Kunda, Amer, Jaipur", "Rajasthan 302028"],
     map: "https://maps.app.goo.gl/3Ss4PJ3nQV3XJUnw8"
