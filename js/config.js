@@ -13,7 +13,7 @@ window.INVITE = {
     relation: "सुपुत्र · Son of",
     parents: "Shri Govind Narayan Jangid & Smt. Sushila Devi",
     grandRelation: "सुपौत्र · Grandson of",
-    grandparents: "Late Shri Ramsahay Jangid & Late Smt. Ganga Devi",
+    grandparents: "Late Shri Ram Sahay Jangid & Late Smt. Ganga Devi",
     city: "",
     photo: "assets/img/groom.webp"
   },
@@ -43,6 +43,8 @@ window.INVITE = {
 
   /* Short line on the first invitation card */
   cardLine: "The Jangid family invites you to the wedding of",
+  /* Small line above the names on the palace screen. */
+  heroLine: "Together with their families",
 
   /* The countdown runs to this moment (India time) */
   countdownTarget: "2027-02-11T16:00:00+05:30",
@@ -119,6 +121,6 @@ window.INVITE = {
     couple: "assets/img/couple.webp"
   },
 
-  /* Optional: "assets/audio/music.mp3". Starts only after the guest touches the water. */
+  /* Optional: "assets/audio/music.mp3". Starts when the guest taps the seal. */
   music: ""
 };

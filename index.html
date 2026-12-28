@@ -13,53 +13,81 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Tiro+Devanagari+Hindi&display=swap">
 <link rel="preload" as="image" href="assets/art/envelope.webp">
+<link rel="preload" as="image" href="assets/art/paper.webp">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
 <canvas id="petals" aria-hidden="true"></canvas>
 
-<!-- Opening: the envelope -->
-<div id="gate" class="gate paper">
-  <p class="deva om" data-text="openingLine"></p>
-  <p class="bi"><span class="deva">आप सादर आमंत्रित हैं</span><span class="caps">You are cordially invited</span></p>
-  <div class="env" id="env">
-    <div class="env-card" aria-hidden="true"><span id="envNames"></span></div>
-    <img class="env-img" src="assets/art/envelope.webp" alt="" width="546" height="387">
-    <button id="open" class="seal" type="button" aria-label="Break the seal to open the invitation"><span id="mono"></span></button>
-  </div>
-  <p class="bi hint"><span class="deva">मुहर छूकर निमंत्रण खोलें</span><span class="caps">Tap the seal to open</span></p>
-</div>
-
 <main id="invite">
 
-  <!-- Pinned scene: the card lifts away, an arch window opens onto the palace -->
-  <section class="stage" data-scene>
-    <div class="stage-pin paper">
-      <div class="stage-palace" aria-hidden="true"><div class="save-art"></div></div>
-      <div class="stage-frame" aria-hidden="true"></div>
-      <div class="archcard big stage-card">
-        <div class="archcard-in">
-          <p class="deva card-top">॥ शुभ विवाह ॥</p>
-          <p class="card-line" data-text="cardLine"></p>
-          <h1 class="card-names" id="names"></h1>
-          <p class="card-date" data-text="date"></p>
-          <p class="card-place" data-text="venueShort"></p>
+  <!-- Pinned scene 1: the seal fades, the flap opens, the card slides out and grows -->
+  <section class="open" id="open">
+    <div class="open-pin paper">
+      <div class="open-head">
+        <p class="deva om" data-text="openingLine"></p>
+        <p class="bi"><span class="deva">आप सादर आमंत्रित हैं</span><span class="caps">You are cordially invited</span></p>
+      </div>
+      <div class="env-wrap">
+        <div class="envbox" id="envbox">
+          <div class="env-back" aria-hidden="true"></div>
+          <div class="env-flap" id="flap" aria-hidden="true"><i class="flap-front"></i><i class="flap-back"></i></div>
+          <div class="card-clip" id="cardClip">
+            <div class="archcard open-card" id="card">
+              <div class="archcard-in">
+                <p class="deva card-top">॥ शुभ विवाह ॥</p>
+                <p class="card-line" data-text="cardLine"></p>
+                <h1 class="card-names" id="names"></h1>
+                <p class="card-date" data-text="date"></p>
+                <p class="card-place" data-text="venueShort"></p>
+              </div>
+            </div>
+          </div>
+          <div class="env-pocket" aria-hidden="true"></div>
+          <button id="seal" class="seal" type="button" aria-label="Open the invitation"><span id="mono"></span></button>
         </div>
       </div>
-      <div class="stage-text">
-        <p class="bi"><span class="deva">शुभ तिथि</span><span class="caps">Save the date</span></p>
-        <h2 class="display" data-text="date"></h2>
-        <p class="deva sub" data-text="dateHindi"></p>
-        <p class="deva count-title">शुभ घड़ी की प्रतीक्षा</p>
-        <div class="count" id="count" aria-label="Time until the wedding">
-          <div><b id="cd">0</b><i class="deva">दिन</i><span>Days</span></div>
-          <div><b id="ch">0</b><i class="deva">घंटे</i><span>Hours</span></div>
-          <div><b id="cm">0</b><i class="deva">मिनट</i><span>Minutes</span></div>
-          <div><b id="cs">0</b><i class="deva">सेकंड</i><span>Seconds</span></div>
-        </div>
+      <p class="bi hint"><span class="deva">एक खूबसूरत पैग़ाम के लिए मुहर पर क्लिक करे।</span><span class="caps">Tap the seal, or scroll slowly</span></p>
+      <p class="bi scrollcue" aria-hidden="true"><span class="deva">नीचे स्क्रॉल करें</span><span class="caps">Scroll</span></p>
+      <div class="open-veil" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- Pinned scene 2: curtains part, the view passes through a palace window, the couple arrive -->
+  <section class="royal" id="royal">
+    <div class="royal-pin">
+      <div class="royal-art" id="royalArt" aria-hidden="true">
+        <picture>
+          <source media="(orientation: landscape)" srcset="assets/art/palace-wide.webp">
+          <img id="royalImg" src="assets/art/palace-tall.webp" alt="">
+        </picture>
       </div>
-      <p class="bi scrollcue"><span class="deva">नीचे स्क्रॉल करें</span><span class="caps">Scroll</span></p>
+      <img class="jharokha" id="jharokha" src="assets/art/jharokha.webp" alt="" width="677" height="1111" aria-hidden="true">
+      <img class="curtain left" src="assets/art/curtain.webp" alt="" width="864" height="1152" aria-hidden="true">
+      <img class="curtain right" src="assets/art/curtain.webp" alt="" width="864" height="1152" aria-hidden="true">
+      <p class="bi enter-cue" aria-hidden="true"><span class="deva">महल में पधारिए</span><span class="caps">Scroll to enter the palace</span></p>
+      <div class="garland" aria-hidden="true"></div>
+      <div class="hero-text">
+        <p class="deva hero-top">॥ शुभ विवाह ॥</p>
+        <p class="caps hero-line" data-text="heroLine"></p>
+        <p class="hero-names" id="heroNames"></p>
+        <p class="hero-pill"><b data-text="date"></b><span data-text="venueShort"></span></p>
+      </div>
+      <img class="hero-couple" src="assets/art/couple-back.webp" alt="A bride and groom walking towards the palace" width="792" height="1107">
+    </div>
+  </section>
+
+  <section class="savedate">
+    <p class="bi rv"><span class="deva">शुभ तिथि</span><span class="caps">Save the date</span></p>
+    <h2 class="display rv" data-text="date"></h2>
+    <p class="deva sub rv" data-text="dateHindi"></p>
+    <p class="deva count-title rv">शुभ घड़ी की प्रतीक्षा</p>
+    <div class="count rv" id="count" aria-label="Time until the wedding">
+      <div><b id="cd">0</b><i class="deva">दिन</i><span>Days</span></div>
+      <div><b id="ch">0</b><i class="deva">घंटे</i><span>Hours</span></div>
+      <div><b id="cm">0</b><i class="deva">मिनट</i><span>Minutes</span></div>
+      <div><b id="cs">0</b><i class="deva">सेकंड</i><span>Seconds</span></div>
     </div>
   </section>
 

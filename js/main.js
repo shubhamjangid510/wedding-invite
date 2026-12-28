@@ -3,7 +3,7 @@
   var C = window.INVITE || {};
   var root = document.documentElement;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  root.classList.add("js", "locked");
+  root.classList.add("js");
   if (reduce.matches) root.classList.add("calm");
 
   function $(id) { return document.getElementById(id); }
@@ -39,7 +39,7 @@
   var a = order[0].short || "", b = order[1].short || "";
   $("names").append(el("span", "", a), el("span", "amp", "&"), el("span", "", b));
   $("namesEnd").textContent = a + " & " + b;
-  $("envNames").append(document.createTextNode(a), el("br"), document.createTextNode("&"), el("br"), document.createTextNode(b));
+  $("heroNames").append(el("span", "", a), el("span", "amp", "&"), el("span", "", b));
   var mono = (C.monogram || [a.charAt(0), b.charAt(0)]).join(" | ");
   $("mono").textContent = mono;
   $("mono2").textContent = mono;
@@ -204,24 +204,138 @@
   }
   if (isNaN(target)) { $("count").remove(); } else { tick(); setInterval(tick, 1000); }
 
-  /* ---------- Scroll engine: feeds progress numbers to the pinned scenes and parallax pieces ---------- */
-  var stage = document.querySelector(".stage"), vowScene = document.querySelector(".vows");
-  var pars = all("[data-par]"), scrollTick = false;
+  /* ---------- Scroll engine ----------
+     The two opening scenes are drawn from a smoothed copy of the scroll position, so a
+     wheel notch or a tap on the seal both play as one continuous movement. */
+  function lerp(x, y, t) { return x + (y - x) * t; }
   function seg(p, from, to) { return clamp((p - from) / (to - from)); }
+  function io2(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function io3(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function out3(t) { return 1 - Math.pow(1 - t, 3); }
   function progress(node, vh) {
     var r = node.getBoundingClientRect(), travel = r.height - vh;
     return travel > 0 ? clamp(-r.top / travel) : 0;
   }
+
+  var openSec = $("open"), openPin = openSec.querySelector(".open-pin"), envbox = $("envbox"), flap = $("flap");
+  var envBack = openSec.querySelector(".env-back"), envPocket = openSec.querySelector(".env-pocket");
+  var cardClip = $("cardClip"), card = $("card"), seal = $("seal");
+  var royalSec = $("royal"), royalPin = royalSec.querySelector(".royal-pin"), art = $("royalArt"), artImg = $("royalImg"), jh = $("jharokha");
+  var G = {}, R = {};
+  /* Where the window's opening sits inside jharokha.webp, as fractions of its width and height.
+     Measure these again if that picture is replaced. */
+  var WIN = { cx: 0.497, top: 0.4104, bottom: 0.9289, straightTop: 0.514, half: 0.277, narrow: 0.25, ratio: 1111 / 677 };
+
+  function measure() {
+    var vw = window.innerWidth, vh = openPin.offsetHeight || window.innerHeight;
+    var E = envbox.offsetWidth, EH = envbox.offsetHeight, Wc = card.offsetWidth, Hc = card.offsetHeight;
+    G.k0 = 0.5 * E / Wc;
+    var hk = Hc * G.k0, cy = vh * 0.54;
+    G.y0 = -EH / 2 + 0.07 * EH + hk / 2;          /* tucked inside the envelope */
+    G.y1 = -EH / 2 - hk / 2 - 0.03 * EH;          /* fully out, just above it */
+    G.drift = Math.max(vh * 0.1, 18 - (cy + G.y1 - hk / 2));
+    G.yF = vh / 2 - (cy + G.drift) - 8;           /* centred on the screen */
+    G.fall = vh * 0.75;
+
+    var rh = royalPin.offsetHeight || vh;
+    R.vw = vw; R.vh = rh;
+    var Jh = Math.min(rh * 0.66, vw * 0.8 * WIN.ratio), Jw = Jh / WIN.ratio;
+    var mid = (WIN.straightTop + WIN.bottom) / 2;
+    jh.style.width = Jw + "px";
+    R.ox = WIN.cx * Jw; R.oy = mid * Jh;
+    jh.style.transformOrigin = R.ox + "px " + R.oy + "px";
+    R.hw = WIN.half * Jw; R.up = (mid - WIN.top) * Jh; R.down = (WIN.bottom - mid) * Jh; R.m = 0.012 * Jw;
+    R.cy0 = rh / 2 + (mid - 0.5) * Jh;
+    R.S = 1.1 * Math.max(vw / (2 * WIN.narrow * Jw), rh / (2 * R.down));
+    /* the palace picture, placed to cover the screen */
+    var wide = vw >= rh, iw0 = wide ? 1920 : 768, ih0 = wide ? 1080 : 1344;
+    var c = Math.max(vw / iw0, rh / ih0);
+    R.iw = iw0 * c; R.ih = ih0 * c;
+    R.ix = (vw - R.iw) * (wide ? 0.85 : 0.5); R.iy = (rh - R.ih) * 0.5;
+    artImg.style.width = R.iw + "px"; artImg.style.height = R.ih + "px";
+    R.fx = (wide ? 0.82 : 0.52) * R.iw; R.fy = (wide ? 0.58 : 0.57) * R.ih;   /* the palace itself */
+    R.z0 = Math.min(1, 1.5 * 2 * R.hw / ((wide ? 0.38 : 0.85) * R.iw));
+  }
+
+  /* Scene 1: seal fades, flap swings open, card slides out, grows and centres, envelope falls away */
+  function drawOpen(p) {
+    var st = openPin.style;
+    st.setProperty("--head", (1 - seg(p, 0, 0.06)).toFixed(3));
+    st.setProperty("--idle", (1 - seg(p, 0, 0.08)).toFixed(3));
+    var sk = seg(p, 0.02, 0.1);
+    st.setProperty("--seal-o", (1 - sk).toFixed(3));
+    st.setProperty("--seal-s", (1 - sk * 0.3).toFixed(3));
+    seal.style.pointerEvents = sk > 0.5 ? "none" : "";
+    var fk = io2(seg(p, 0.08, 0.3)), rk = io2(seg(p, 0.27, 0.58)), gk = io3(seg(p, 0.56, 0.85));
+    var fall = (gk * G.fall).toFixed(1), fade = (1 - seg(gk, 0.15, 0.7)).toFixed(3);
+    flap.style.transform = "translateY(" + fall + "px) rotateX(" + (fk * 180).toFixed(2) + "deg)";
+    flap.style.zIndex = fk > 0.5 ? 1 : 4;
+    envBack.style.transform = envPocket.style.transform = "translateY(" + fall + "px)";
+    envBack.style.opacity = envPocket.style.opacity = flap.style.opacity = fade;
+    envbox.style.transform = "translate(-50%,-50%) translateY(" + (rk * G.drift).toFixed(1) + "px)";
+    var y = gk > 0 ? lerp(G.y1, G.yF, gk) : lerp(G.y0, G.y1, rk), s = lerp(G.k0, 1, gk);
+    card.style.transform = "translate(-50%,-50%) translateY(" + y.toFixed(1) + "px) scale(" + s.toFixed(4) + ")";
+    cardClip.classList.toggle("out", rk >= 0.999);
+    st.setProperty("--lines", seg(gk, 0.35, 0.9).toFixed(3));
+    st.setProperty("--cue", (seg(p, 0.84, 0.88) * (1 - seg(p, 0.9, 0.94))).toFixed(3));
+    st.setProperty("--veil", seg(p, 0.92, 1).toFixed(3));
+  }
+
+  /* Scene 2: curtains part, the window grows until the view passes through it, then the
+     garland, the names and the couple arrive */
+  function drawRoyal(q) {
+    var vw = R.vw, vh = R.vh, cx = vw / 2, st = royalPin.style;
+    var zk = seg(q, 0.14, 0.6), ez = io3(zk);
+    var s = Math.pow(R.S, ez), cy = lerp(R.cy0, vh / 2, ez);
+    jh.style.transform = "translate(" + (cx - R.ox).toFixed(1) + "px," + (cy - R.oy).toFixed(1) + "px) scale(" + s.toFixed(4) + ")";
+    jh.style.opacity = (1 - seg(zk, 0.8, 1)).toFixed(3);
+    /* the palace shows only through the window's opening */
+    var hw = (R.hw + R.m) * s, L = Math.max(0, cx - hw), Rt = Math.min(vw, cx + hw);
+    var T = Math.max(0, cy - (R.up + R.m) * s), B = Math.min(vh, cy + (R.down + R.m) * s);
+    art.style.clipPath = "inset(" + T.toFixed(1) + "px " + (vw - Rt).toFixed(1) + "px " + (vh - B).toFixed(1) + "px " + L.toFixed(1) + "px)";
+    /* the palace starts framed in the window and settles into its full-screen place */
+    var z = Math.max(lerp(R.z0, 1, ez), (Rt - L) / R.iw, (B - T) / R.ih);
+    var left = lerp(cx, R.ix + R.fx, ez) - z * R.fx, top = lerp(cy - R.down * 0.1, R.iy + R.fy, ez) - z * R.fy;
+    left = Math.max(Math.min(left, L), Rt - z * R.iw);
+    top = Math.max(Math.min(top, T), B - z * R.ih);
+    artImg.style.transform = "translate(" + left.toFixed(1) + "px," + top.toFixed(1) + "px) scale(" + z.toFixed(4) + ")";
+    st.setProperty("--part", io2(seg(q, 0.03, 0.22)).toFixed(3));
+    st.setProperty("--cue2", (1 - seg(q, 0.08, 0.18)).toFixed(3));
+    st.setProperty("--shade", seg(q, 0.58, 0.72).toFixed(3));
+    st.setProperty("--g", out3(seg(q, 0.6, 0.74)).toFixed(3));
+    st.setProperty("--t1", seg(q, 0.66, 0.74).toFixed(3));
+    st.setProperty("--t2", seg(q, 0.71, 0.81).toFixed(3));
+    st.setProperty("--t3", seg(q, 0.78, 0.87).toFixed(3));
+    st.setProperty("--c", out3(seg(q, 0.74, 0.93)).toFixed(3));
+  }
+
+  var scenes = [{ sec: openSec, cur: 0, tgt: 0, draw: drawOpen }, { sec: royalSec, cur: 0, tgt: 0, draw: drawRoyal }];
+  var smoothRaf = 0, lastT = 0;
+  function smooth(now) {
+    var dt = Math.min((now - lastT) / 1000 || 0.016, 0.05), k = 1 - Math.exp(-dt * 10), busy = false;
+    lastT = now;
+    scenes.forEach(function (s) {
+      var d = s.tgt - s.cur;
+      if (Math.abs(d) < 0.0004) { if (d) { s.cur = s.tgt; s.draw(s.cur); } return; }
+      s.cur += d * k; s.draw(s.cur); busy = true;
+    });
+    smoothRaf = busy ? requestAnimationFrame(smooth) : 0;
+  }
+  function calm() { return root.classList.contains("calm"); }
+  function drawAll() {
+    measure();
+    if (calm()) { drawOpen(0.87); drawRoyal(1); return; }
+    scenes.forEach(function (s) { s.draw(s.cur); });
+  }
+
+  var vowScene = document.querySelector(".vows");
+  var pars = all("[data-par]"), scrollTick = false;
   function onScroll() {
     scrollTick = false;
-    if (root.classList.contains("calm")) return;
+    if (calm()) return;
     var vh = window.innerHeight;
-    if (stage) {
-      var p = progress(stage, vh);
-      stage.style.setProperty("--p1", seg(p, 0.02, 0.3).toFixed(4));
-      stage.style.setProperty("--p2", seg(p, 0.16, 0.66).toFixed(4));
-      stage.style.setProperty("--p3", seg(p, 0.64, 0.86).toFixed(4));
-    }
+    scenes.forEach(function (s) { s.tgt = progress(s.sec, vh); });
+    if (!smoothRaf) { lastT = performance.now(); smoothRaf = requestAnimationFrame(smooth); }
     if (vowScene && vows.length) showVow(Math.min(vows.length - 1, Math.floor(progress(vowScene, vh) * vows.length)));
     pars.forEach(function (n) {
       var r = n.getBoundingClientRect();
@@ -231,9 +345,11 @@
   }
   function queueScroll() { if (!scrollTick) { scrollTick = true; requestAnimationFrame(onScroll); } }
   window.addEventListener("scroll", queueScroll, { passive: true });
-  window.addEventListener("resize", queueScroll);
-  if (root.classList.contains("calm")) vowEls.forEach(function (n) { n.classList.add("on"); }); else showVow(0);
+  window.addEventListener("resize", function () { drawAll(); queueScroll(); });
+  if (calm()) vowEls.forEach(function (n) { n.classList.add("on"); }); else showVow(0);
   turnCards();
+  drawAll();
+  queueScroll();
 
   /* ---------- Falling petals and gold dust ---------- */
   var cv = $("petals"), ctx = cv.getContext("2d"), W = 0, H = 0, petals = [], dust = [], raf = 0, last = 0;
@@ -276,7 +392,8 @@
   reduce.addEventListener("change", function () {
     root.classList.toggle("calm", reduce.matches);
     if (reduce.matches) { stop(); vowEls.forEach(function (n) { n.classList.add("on"); n.classList.remove("past"); }); }
-    else { start(); vowIdx = -1; queueScroll(); }
+    else { start(); vowIdx = -1; }
+    drawAll(); queueScroll();
   });
   start();
 
@@ -293,25 +410,30 @@
     document.addEventListener("visibilitychange", function () { if (document.hidden && !audio.paused) { audio.pause(); setPlaying(false); } });
   }
 
-  /* ---------- Opening: break the seal, the card rises, the invite appears ---------- */
-  var gate = $("gate"), main = $("invite"), opened = false;
-  main.inert = true;
-  function reveal() {
-    gate.classList.add("gone");
-    main.classList.add("shown");
-    main.inert = false;
-    root.classList.remove("locked");
-    watch(); queueScroll();
+  /* ---------- Opening: a tap on the seal plays the whole envelope scene by gliding the page
+     through it; scrolling by hand does the same thing at the guest's own pace ---------- */
+  var gliding = 0;
+  function stopGlide() { cancelAnimationFrame(gliding); gliding = 0; }
+  function glide(to, ms) {
+    var from = window.scrollY, t0 = performance.now();
+    stopGlide();
+    (function step(now) {
+      var t = clamp((now - t0) / ms);
+      window.scrollTo(0, from + (to - from) * io2(t));
+      gliding = t < 1 ? requestAnimationFrame(step) : 0;
+    })(t0);
   }
-  function open() {
-    if (opened) return; opened = true;
-    if (audio) audio.play().then(function () { setPlaying(true); }).catch(function () {});
-    if (reduce.matches) { reveal(); return; }
-    gate.classList.add("s1");
-    setTimeout(function () { gate.classList.add("s2"); }, 1300);
-    setTimeout(reveal, 2300);
+  ["wheel", "touchstart", "keydown"].forEach(function (name) { window.addEventListener(name, stopGlide, { passive: true }); });
+  function openInvite() {
+    if (audio && audio.paused) audio.play().then(function () { setPlaying(true); }).catch(function () {});
+    if (calm()) return;
+    var travel = openSec.offsetHeight - window.innerHeight, to = openSec.offsetTop + travel * 0.87;
+    var left = (to - window.scrollY) / (travel * 0.87);
+    if (left > 0.02) glide(to, 1500 + 5000 * left);
   }
-  $("env").addEventListener("click", open);
+  envbox.addEventListener("click", openInvite);
+
+  watch();
 
   function watch() {
     var items = all(".rv");

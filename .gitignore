@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Full-size source pictures, not part of the site
+originals/
+
+.claude/
