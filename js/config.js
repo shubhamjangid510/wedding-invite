@@ -52,7 +52,7 @@ window.INVITE = {
   inviteHindi: "जांगिड़ परिवार आपको सपरिवार सादर आमंत्रित करता है",
   inviteLine: "The Jangid family joyfully invites you and your family to celebrate the wedding of",
 
-  /* Shown under the couple picture */
+  /* Blessing verse shown after the families */
   blessing: [
     "मङ्गलम् भगवान विष्णुः मङ्गलम् गरुडध्वजः।",
     "मङ्गलम् पुण्डरीकाक्षः मङ्गलाय तनो हरिः॥"
@@ -117,8 +117,7 @@ window.INVITE = {
   contact: { name: "", phone: "" },
 
   images: {
-    ganesha: "assets/img/ganesha.webp",
-    couple: "assets/img/couple.webp"
+    ganesha: "assets/img/ganesha.webp"
   },
 
   /* Optional: "assets/audio/music.mp3". Starts when the guest taps the seal. */

@@ -206,8 +206,6 @@ section { position: relative; padding: 96px max(22px, calc(50% - 258px)); text-a
 
 /* ---------- Couple ---------- */
 .couple { padding-top: 40px; }
-.couple .pic { aspect-ratio: 4 / 3; width: min(100%, 440px); margin: 26px auto 0; --v: .5; }
-.couple .pic img { transform: scale(1.22) translateY(calc((var(--v) - .5) * -16%)); will-change: transform; }
 .blessing { margin-top: 34px; font-size: 17px; line-height: 1.8; color: var(--gold-hi); }
 .message { max-width: 26ch; margin: 16px auto 0; font-style: italic; font-size: 23px; line-height: 1.35; text-wrap: balance; }
 

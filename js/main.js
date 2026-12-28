@@ -48,7 +48,6 @@
   lines($("shloka"), C.shloka);
   lines($("blessing"), C.blessing);
   setPic($("ganeshaImg"), C.images && C.images.ganesha);
-  setPic($("coupleImg"), C.images && C.images.couple);
 
   /* Hanging marigold strings with bells */
   var toran = $("toran"), hs = [58, 84, 46, 96, 62, 110, 62, 96, 46, 84, 58];
