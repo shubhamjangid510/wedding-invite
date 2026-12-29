@@ -4,7 +4,6 @@
   var root = document.documentElement;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   root.classList.add("js");
-  if (reduce.matches) root.classList.add("calm");
 
   function $(id) { return document.getElementById(id); }
   function all(sel, r) { return Array.prototype.slice.call((r || document).querySelectorAll(sel)); }
@@ -134,8 +133,8 @@
     item.append(el("p", "caps", "0" + (i + 1) + " · " + (v.english || "Vow")), el("p", "h deva", v.hindi || ""), el("p", "t", v.text || ""));
     vowbox.append(item); vowEls.push(item);
     var ang = (i / vows.length) * Math.PI * 2 - Math.PI / 2, dot = el("span", "dot");
-    dot.style.left = (118 + 118 * Math.cos(ang)) + "px";
-    dot.style.top = (118 + 118 * Math.sin(ang)) + "px";
+    dot.style.left = (50 + 50 * Math.cos(ang)) + "%";
+    dot.style.top = (50 + 50 * Math.sin(ang)) + "%";
     ring.append(dot); dotEls.push(dot);
   });
   if (!vows.length) document.querySelector(".vows").remove();
@@ -388,12 +387,11 @@
   for (var j = 0; j < 18; j++) dust.push({ x: Math.random() * W, y: Math.random() * H, v: 5 + Math.random() * 10, s: 0.8 + Math.random() * 1.2, p: Math.random() * 6.28 });
   window.addEventListener("resize", size);
   document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
-  reduce.addEventListener("change", function () {
-    root.classList.toggle("calm", reduce.matches);
-    if (reduce.matches) { stop(); vowEls.forEach(function (n) { n.classList.add("on"); n.classList.remove("past"); }); }
-    else { start(); vowIdx = -1; }
-    drawAll(); queueScroll();
-  });
+  /* Reduce Motion (common on iPhones) only switches off the drifting petals; the envelope
+     and the scroll scenes stay, since they move only when the guest scrolls or taps. */
+  function onReduce() { if (reduce.matches) stop(); else start(); }
+  if (reduce.addEventListener) reduce.addEventListener("change", onReduce);
+  else if (reduce.addListener) reduce.addListener(onReduce);
   start();
 
   /* ---------- Music (optional) ---------- */
@@ -407,6 +405,13 @@
       else { audio.pause(); setPlaying(false); }
     });
     document.addEventListener("visibilitychange", function () { if (document.hidden && !audio.paused) { audio.pause(); setPlaying(false); } });
+    /* Phones only allow sound after a tap, so the first tap anywhere starts the song. */
+    var firstTap = function (e) {
+      ["click", "touchend", "keydown"].forEach(function (n) { document.removeEventListener(n, firstTap); });
+      if (musicBtn.contains(e.target) || !audio.paused) return;
+      audio.play().then(function () { setPlaying(true); }).catch(function () {});
+    };
+    ["click", "touchend", "keydown"].forEach(function (n) { document.addEventListener(n, firstTap); });
   }
 
   /* ---------- Opening: a tap on the seal plays the whole envelope scene by gliding the page

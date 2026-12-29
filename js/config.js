@@ -69,7 +69,7 @@ window.INVITE = {
       venue: "Grand Valley Garden, Amer, Jaipur",
       map: "https://maps.app.goo.gl/3Ss4PJ3nQV3XJUnw8",
       functions: [
-        { name: "Lagan Tika", hindi: "लगन टीका", time: "3:00 PM", photo: "" },
+        { name: "Lagan Tika", hindi: "लग्न टीका", time: "3:00 PM", photo: "" },
         { name: "Reception", hindi: "प्रीतिभोज", time: "6:00 PM", photo: "" },
         { name: "Sangeet", hindi: "संगीत संध्या", time: "7:00 PM", photo: "" }
       ]
@@ -81,8 +81,8 @@ window.INVITE = {
       venue: "",
       map: "",
       functions: [
-        { name: "Barat", hindi: "बारात", time: "1:00 PM", photo: "" },
-        { name: "Phere", hindi: "शुभ विवाह", time: "4:00 PM", photo: "", main: true }
+        { name: "Var Yatra", hindi: "बारात प्रस्थान", time: "1:00 PM", photo: "" },
+        { name: "Saptapadi", hindi: "पाणिग्रहण संस्कार", time: "4:00 PM", photo: "", main: true }
       ]
     }
   ],
@@ -120,6 +120,6 @@ window.INVITE = {
     ganesha: "assets/img/ganesha.webp"
   },
 
-  /* Optional: "assets/audio/music.mp3". Starts when the guest taps the seal. */
-  music: ""
+  /* Optional: "assets/audio/music.mp3". Plays on loop from the guest's first tap. */
+  music: "assets/audio/music.mp3"
 };
