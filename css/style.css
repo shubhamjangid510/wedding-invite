@@ -17,7 +17,7 @@
   --body: "Cormorant Garamond", Georgia, serif;
   --deva: "Tiro Devanagari Hindi", "Noto Serif Devanagari", serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
-  --env: min(86vw, 72vh, 600px);
+  --env: min(62vw, 34vh, 300px);
   --vh: 1vh;
   --gar: clamp(110px, calc(var(--vh) * 21), 230px);
 }
@@ -75,16 +75,21 @@ section { position: relative; padding: 96px max(22px, calc(50% - 258px)); text-a
 .env-wrap { position: absolute; inset: 0; pointer-events: none; animation: drop 1.3s var(--ease) .2s both, float 5s ease-in-out 1.6s infinite; }
 @keyframes drop { from { opacity: 0; transform: translateY(-50px) scale(.94); } }
 @keyframes float { 50% { transform: translateY(calc(var(--idle) * -9px)); } }
-.envbox { position: absolute; left: 50%; top: 54%; width: var(--env); aspect-ratio: 1092 / 610; transform: translate(-50%, -50%); perspective: 1500px; pointer-events: auto; cursor: pointer; will-change: transform; }
+.envbox { position: absolute; left: 50%; top: 54%; width: var(--env); aspect-ratio: 772 / 1050; transform: translate(-50%, -50%); perspective: 1500px; pointer-events: auto; cursor: pointer; will-change: transform; }
 .env-back, .env-pocket, .env-flap { position: absolute; inset: 0; will-change: transform, opacity; }
-.env-back { inset: -1px 1.2% 1.2%; z-index: 1; border-radius: 4px; background: radial-gradient(ellipse at 50% 0, #5d1626, #2a0610 75%); box-shadow: 0 22px 36px rgba(60, 10, 20, .38), inset 0 14px 22px rgba(0, 0, 0, .45); }
-.env-pocket { z-index: 3; background: url("../assets/art/envelope.webp") center / 100% 100%; clip-path: polygon(0 0, 1.5% 0, 48% 62.4%, 50% 63.6%, 52% 62.4%, 98.5% 0, 100% 0, 100% 100%, 0 100%); }
+.env-back { inset: 0 1.5% 1.5%; z-index: 1; border-radius: 3px; background: linear-gradient(rgba(20, 3, 8, .62), rgba(20, 3, 8, .3) 55%, rgba(20, 3, 8, .5)), #4a0f1c url("../assets/art/lining.webp") center top / 62% auto; box-shadow: 0 22px 36px rgba(60, 10, 20, .38); }
+.env-pocket { z-index: 3; background: url("../assets/art/envelope.webp") center / 100% 100%; clip-path: polygon(0 3.4%, 48% 51.6%, 50% 53.2%, 52% 51.6%, 100% 3.4%, 100% 100%, 0 100%); }
+/* gold piping along the pocket's cut edge */
+.env-edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 /* the flap is hinged on the top edge; its back face is the patterned lining */
-.env-flap { z-index: 4; transform-origin: 50% 0; transform-style: preserve-3d; }
-.flap-front, .flap-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; clip-path: polygon(1.5% 0, 98.5% 0, 52% 62.4%, 50% 63.6%, 48% 62.4%); }
+.env-flap { z-index: 4; transform-origin: 50% 0; }
+.flap-front, .flap-back { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 100% 3.4%, 52% 51.6%, 50% 53.2%, 48% 51.6%, 0 3.4%); }
 .flap-front { background: url("../assets/art/envelope.webp") center / 100% 100%; }
-.flap-back { transform: rotateY(180deg); background: var(--gold-lo); }
-.flap-back::before { content: ""; position: absolute; inset: 0; clip-path: polygon(4.5% 0, 95.5% 0, 50% 60.4%); background: linear-gradient(rgba(122, 22, 38, .1), rgba(46, 7, 16, .45)), #5a1322 url("../assets/art/damask.webp") center / 150px; }
+/* main.js swaps the two faces as the flap passes edge-on */
+.flap-back { visibility: hidden; background: var(--gold-lo); }
+.env-flap.open .flap-front { visibility: hidden; }
+.env-flap.open .flap-back { visibility: visible; }
+.flap-back::before { content: ""; position: absolute; inset: 0; clip-path: polygon(4% 0, 96% 0, 96% 3%, 50% 49.4%, 4% 3%); background: linear-gradient(rgba(20, 3, 8, .05), rgba(20, 3, 8, .3)), #5a1322 url("../assets/art/lining.webp") center top / 62% auto; }
 /* the card is hidden below the envelope's bottom edge until it has slid all the way out */
 .card-clip { position: absolute; inset: 0; z-index: 2; clip-path: inset(-300vh -100vw 2.5% -100vw); }
 .card-clip.out { z-index: 6; clip-path: none; }
@@ -98,11 +103,11 @@ section { position: relative; padding: 96px max(22px, calc(50% - 258px)); text-a
 .card-date { font-family: var(--caps); font-size: clamp(9.5px, 2.8vw, 12px); letter-spacing: .06em; white-space: nowrap; text-transform: uppercase; }
 .card-place { font-family: var(--caps); font-size: 10.5px; letter-spacing: .3em; text-transform: uppercase; color: #8a5a14; }
 .seal {
-  position: absolute; z-index: 5; left: 50%; top: 61%; width: 23%; aspect-ratio: 429 / 440; margin: 0; padding: 0; border: 0;
+  position: absolute; z-index: 5; left: 50%; top: 52%; width: 34%; aspect-ratio: 429 / 440; margin: 0; padding: 0; border: 0;
   background: url("../assets/art/seal.webp") center / contain no-repeat;
   transform: translate(-50%, -50%) scale(var(--seal-s, 1)); opacity: var(--seal-o, 1);
   filter: drop-shadow(0 6px 8px rgba(30, 4, 10, .5)); cursor: pointer;
-  font-family: var(--caps); font-weight: 600; font-size: calc(var(--env) * .034); letter-spacing: .04em; color: #5a1420;
+  font-family: var(--caps); font-weight: 600; font-size: calc(var(--env) * .05); letter-spacing: .04em; color: #5a1420;
   -webkit-tap-highlight-color: transparent;
 }
 .seal::after { content: ""; position: absolute; inset: -12%; border-radius: 50%; border: 1px solid rgba(166, 124, 46, .8); animation: ring 2.4s ease-out infinite; }
@@ -347,8 +352,8 @@ section { position: relative; padding: 96px max(22px, calc(50% - 258px)); text-a
 
 /* Older iPhones without aspect-ratio: give the envelope and cards their height another way */
 @supports not (aspect-ratio: 1) {
-  .envbox { height: calc(var(--env) * .5586); }
-  .seal { height: calc(var(--env) * .236); }
+  .envbox { height: calc(var(--env) * 1.36); }
+  .seal { height: calc(var(--env) * .349); }
   .archcard::before { content: ""; display: block; padding-top: 133.33%; }
   .ganesha { height: min(80.6vw, 314px); }
 }

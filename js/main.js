@@ -227,9 +227,9 @@
   function measure() {
     var vw = window.innerWidth, vh = openPin.offsetHeight || window.innerHeight;
     var E = envbox.offsetWidth, EH = envbox.offsetHeight, Wc = card.offsetWidth, Hc = card.offsetHeight;
-    G.k0 = 0.5 * E / Wc;
+    G.k0 = 0.86 * E / Wc;
     var hk = Hc * G.k0, cy = vh * 0.54;
-    G.y0 = -EH / 2 + 0.07 * EH + hk / 2;          /* tucked inside the envelope */
+    G.y0 = -EH / 2 + 0.05 * EH + hk / 2;          /* tucked inside the envelope */
     G.y1 = -EH / 2 - hk / 2 - 0.03 * EH;          /* fully out, just above it */
     G.drift = Math.max(vh * 0.1, 18 - (cy + G.y1 - hk / 2));
     G.yF = vh / 2 - (cy + G.drift) - 8;           /* centred on the screen */
@@ -268,6 +268,7 @@
     var fall = (gk * G.fall).toFixed(1), fade = (1 - seg(gk, 0.15, 0.7)).toFixed(3);
     flap.style.transform = "translateY(" + fall + "px) rotateX(" + (fk * 180).toFixed(2) + "deg)";
     flap.style.zIndex = fk > 0.5 ? 1 : 4;
+    flap.classList.toggle("open", fk > 0.5);
     envBack.style.transform = envPocket.style.transform = "translateY(" + fall + "px)";
     envBack.style.opacity = envPocket.style.opacity = flap.style.opacity = fade;
     envbox.style.transform = "translate(-50%,-50%) translateY(" + (rk * G.drift).toFixed(1) + "px)";
