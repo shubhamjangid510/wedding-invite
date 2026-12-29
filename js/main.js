@@ -405,18 +405,20 @@
       else { audio.pause(); setPlaying(false); }
     });
     document.addEventListener("visibilitychange", function () { if (document.hidden && !audio.paused) { audio.pause(); setPlaying(false); } });
-    /* Music is on by default. Browsers refuse sound until the guest has touched the page,
-       so try at once, and keep trying on every touch, tap, key or scroll until it starts.
+    /* Music is on by default. Browsers refuse sound until the guest has tapped, clicked or
+       pressed a key (scrolling does not count), so try once at load and then on every such
+       action until the song is really playing. "playing" comes from the player itself: a
+       refused attempt looks like it is playing for a moment, which must not stop the next try.
        Once the guest pauses it themselves, it stays paused. */
-    var wants = true, tries = ["pointerdown", "touchstart", "touchend", "click", "keydown", "wheel", "scroll"];
+    var wants = true, playing = false, tries = ["click", "touchend", "pointerup", "keydown"];
+    audio.addEventListener("playing", function () { playing = true; setPlaying(true); });
+    audio.addEventListener("pause", function () { playing = false; setPlaying(false); });
     var tryPlay = function (e) {
-      if (!wants || !audio.paused || (e && musicBtn.contains(e.target))) return;
-      audio.play().then(function () {
-        setPlaying(true);
-        tries.forEach(function (n) { window.removeEventListener(n, tryPlay, true); });
-      }).catch(function () {});
+      if (!wants || playing || (e && musicBtn.contains(e.target))) return;
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () {});
     };
-    tries.forEach(function (n) { window.addEventListener(n, tryPlay, { capture: true, passive: true }); });
+    tries.forEach(function (n) { window.addEventListener(n, tryPlay, true); });
     musicBtn.addEventListener("click", function () { wants = false; });
     tryPlay();
   }
@@ -436,7 +438,6 @@
   }
   ["wheel", "touchstart", "keydown"].forEach(function (name) { window.addEventListener(name, stopGlide, { passive: true }); });
   function openInvite() {
-    if (audio && audio.paused) audio.play().then(function () { setPlaying(true); }).catch(function () {});
     if (calm()) return;
     var travel = openSec.offsetHeight - window.innerHeight, to = openSec.offsetTop + travel * 0.87;
     var left = (to - window.scrollY) / (travel * 0.87);
