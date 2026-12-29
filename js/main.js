@@ -102,29 +102,17 @@
       card.append(box); cards.append(card);
     });
   });
-  function step(dir) {
-    var first = cards.querySelector(".archcard");
-    if (first) cards.scrollBy({ left: dir * (first.offsetWidth + 18), behavior: reduce.matches ? "auto" : "smooth" });
-  }
-  $("prev").addEventListener("click", function () { step(-1); });
-  $("next").addEventListener("click", function () { step(1); });
-  cards.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
-    if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); }
-  });
-  /* Each card turns away as it leaves the centre */
-  var cardTick = false;
+  /* Each card turns away as it leaves the middle of the screen */
+  var cardEls = all(".archcard", cards);
   function turnCards() {
-    cardTick = false;
-    var box = cards.getBoundingClientRect(), mid = box.left + box.width / 2;
-    all(".archcard", cards).forEach(function (c) {
+    var mid = window.innerWidth / 2;
+    cardEls.forEach(function (c) {
       var r = c.getBoundingClientRect();
       var d = Math.max(-1, Math.min(1, (r.left + r.width / 2 - mid) / r.width));
       c.style.setProperty("--d", d.toFixed(3));
       c.style.setProperty("--a", Math.abs(d).toFixed(3));
     });
   }
-  cards.addEventListener("scroll", function () { if (!cardTick) { cardTick = true; requestAnimationFrame(turnCards); } }, { passive: true });
 
   /* The seven vows */
   var vows = C.vows || [], vowbox = $("vowbox"), ring = $("ring"), vowEls = [], dotEls = [];
@@ -195,10 +183,12 @@
   var target = C.countdownTarget ? new Date(C.countdownTarget).getTime() : NaN;
   function tick() {
     var s = Math.max(0, Math.floor((target - Date.now()) / 1000));
-    $("cd").textContent = Math.floor(s / 86400);
-    $("ch").textContent = Math.floor(s % 86400 / 3600);
-    $("cm").textContent = Math.floor(s % 3600 / 60);
-    $("cs").textContent = s % 60;
+    var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+    $("cd").textContent = d; $("ch").textContent = h; $("cm").textContent = m; $("cs").textContent = sec;
+    /* the gold arc round each number shows how much of that unit is left */
+    [["ad", Math.min(1, d / 100)], ["ah", h / 24], ["am", m / 60], ["as", sec / 60]].forEach(function (p) {
+      $(p[0]).style.strokeDasharray = (p[1] * 100).toFixed(2) + " 100";
+    });
   }
   if (isNaN(target)) { $("count").remove(); } else { tick(); setInterval(tick, 1000); }
 
@@ -219,7 +209,7 @@
   var envBack = openSec.querySelector(".env-back"), envPocket = openSec.querySelector(".env-pocket");
   var cardClip = $("cardClip"), card = $("card"), seal = $("seal");
   var royalSec = $("royal"), royalPin = royalSec.querySelector(".royal-pin"), art = $("royalArt"), artImg = $("royalImg"), jh = $("jharokha");
-  var G = {}, R = {};
+  var G = {}, R = {}, F = { step: 0, n: 0 }, festSec = $("fest");
   /* Where the window's opening sits inside jharokha.webp, as fractions of its width and height.
      Measure these again if that picture is replaced. */
   var WIN = { cx: 0.497, top: 0.4104, bottom: 0.9289, straightTop: 0.514, half: 0.277, narrow: 0.25, ratio: 1111 / 677 };
@@ -234,6 +224,11 @@
     G.drift = Math.max(vh * 0.1, 18 - (cy + G.y1 - hk / 2));
     G.yF = vh / 2 - (cy + G.drift) - 8;           /* centred on the screen */
     G.fall = vh * 0.75;
+    /* functions: one card's width of sideways travel per card, and a tall enough section to scroll through */
+    if (festSec && cardEls.length) {
+      F.step = cardEls[0].offsetWidth + 18; F.n = cardEls.length;
+      festSec.style.height = Math.round(vh * (1 + 0.6 * (F.n - 1))) + "px";
+    }
 
     var rh = royalPin.offsetHeight || vh;
     R.vw = vw; R.vh = rh;
@@ -308,7 +303,14 @@
     st.setProperty("--c", out3(seg(q, 0.74, 0.93)).toFixed(3));
   }
 
+  /* Functions: the row of cards slides sideways and the elephant walks, driven by scroll */
+  function drawFest(p) {
+    cards.style.transform = "translateX(" + (-p * (F.n - 1) * F.step).toFixed(1) + "px)";
+    festSec.style.setProperty("--v", p.toFixed(4));
+    turnCards();
+  }
   var scenes = [{ sec: openSec, cur: 0, tgt: 0, draw: drawOpen }, { sec: royalSec, cur: 0, tgt: 0, draw: drawRoyal }];
+  if (festSec && cardEls.length) scenes.push({ sec: festSec, cur: 0, tgt: 0, draw: drawFest });
   var smoothRaf = 0, lastT = 0;
   function smooth(now) {
     var dt = Math.min((now - lastT) / 1000 || 0.016, 0.05), k = 1 - Math.exp(-dt * 10), busy = false;
@@ -353,7 +355,6 @@
     lastW = window.innerWidth; drawAll(); queueScroll();
   });
   if (calm()) vowEls.forEach(function (n) { n.classList.add("on"); }); else showVow(0);
-  turnCards();
   drawAll();
   queueScroll();
 
@@ -402,52 +403,111 @@
   else if (reduce.addListener) reduce.addListener(onReduce);
   start();
 
-  /* ---------- Music (optional) ---------- */
+  /* ---------- Music (optional) ----------
+     Two players share the song. Just before one reaches the silence at the end of the file,
+     the other starts from just after the silence at the beginning, so the loop has no gap. */
   var audio = null, musicBtn = $("music");
   function setPlaying(on) { musicBtn.setAttribute("aria-pressed", on ? "true" : "false"); }
   if (C.music) {
-    audio = new Audio(C.music); audio.loop = true; audio.preload = "auto";
+    var skipStart = C.musicStart || 0, skipEnd = C.musicEndTrim || 0;
+    var deck = [new Audio(C.music), new Audio(C.music)], cur = 0, wants = true, playing = false, spareReady = false;
+    deck.forEach(function (a) {
+      a.preload = "auto"; a.loop = true;
+      a.addEventListener("loadedmetadata", function () { if (a.paused && skipStart) a.currentTime = skipStart; });
+    });
+    audio = {
+      get paused() { return deck[cur].paused; },
+      play: function () { return deck[cur].play(); },
+      pause: function () { deck[0].pause(); deck[1].pause(); }
+    };
+    function onState() { playing = !deck[cur].paused; setPlaying(playing); }
+    deck.forEach(function (a) { a.addEventListener("playing", onState); a.addEventListener("pause", onState); });
+    /* a phone lets a player start only from a tap, so the spare one is woken silently on the first tap */
+    function wakeSpare() {
+      if (spareReady) return; spareReady = true;
+      var b = deck[1 - cur]; b.muted = true;
+      var p = b.play();
+      if (p && p.then) p.then(function () { b.pause(); b.muted = false; b.currentTime = skipStart; }).catch(function () { b.muted = false; spareReady = false; });
+    }
+    setInterval(function () {
+      var a = deck[cur];
+      if (a.paused || !a.duration || a.currentTime < a.duration - skipEnd - 0.08) return;
+      var b = deck[1 - cur], old = a;
+      try { b.currentTime = skipStart; } catch (e) {}
+      var p = b.play(); if (p && p.catch) p.catch(function () {});
+      cur = 1 - cur;
+      setTimeout(function () { old.pause(); try { old.currentTime = skipStart; } catch (e) {} }, 140);
+    }, 40);
     musicBtn.hidden = false;
     musicBtn.addEventListener("click", function () {
-      if (audio.paused) audio.play().then(function () { setPlaying(true); }).catch(function () {});
-      else { audio.pause(); setPlaying(false); }
+      wants = false;
+      if (audio.paused) { var p = audio.play(); if (p && p.catch) p.catch(function () {}); wakeSpare(); }
+      else audio.pause();
     });
-    document.addEventListener("visibilitychange", function () { if (document.hidden && !audio.paused) { audio.pause(); setPlaying(false); } });
+    document.addEventListener("visibilitychange", function () { if (document.hidden && !audio.paused) audio.pause(); });
     /* Music is on by default. Browsers refuse sound until the guest has tapped, clicked or
        pressed a key (scrolling does not count), so try once at load and then on every such
-       action until the song is really playing. "playing" comes from the player itself: a
-       refused attempt looks like it is playing for a moment, which must not stop the next try.
-       Once the guest pauses it themselves, it stays paused. */
-    var wants = true, playing = false, tries = ["click", "touchend", "pointerup", "keydown"];
-    audio.addEventListener("playing", function () { playing = true; setPlaying(true); });
-    audio.addEventListener("pause", function () { playing = false; setPlaying(false); });
+       action until the song is really playing. Once the guest pauses it, it stays paused. */
+    var tries = ["click", "touchend", "pointerup", "keydown"];
     var tryPlay = function (e) {
       if (!wants || playing || (e && musicBtn.contains(e.target))) return;
       var p = audio.play();
       if (p && p.catch) p.catch(function () {});
+      if (e) wakeSpare();
     };
     tries.forEach(function (n) { window.addEventListener(n, tryPlay, true); });
-    musicBtn.addEventListener("click", function () { wants = false; });
     tryPlay();
   }
 
   /* ---------- Opening: a tap on the seal plays the whole envelope scene by gliding the page
      through it; scrolling by hand does the same thing at the guest's own pace ---------- */
-  var gliding = 0;
-  function stopGlide() { cancelAnimationFrame(gliding); gliding = 0; }
-  function glide(to, ms) {
+  var gliding = 0, autoT = 0, goOn = $("goOn");
+  function stopGlide() { cancelAnimationFrame(gliding); gliding = 0; clearTimeout(autoT); autoT = 0; showGoOn(); }
+  function glide(to, ms, done) {
     var from = window.scrollY, t0 = performance.now();
-    stopGlide();
+    cancelAnimationFrame(gliding); clearTimeout(autoT); autoT = 0;
     (function step(now) {
       var t = clamp((now - t0) / ms);
       window.scrollTo(0, from + (to - from) * io2(t));
-      gliding = t < 1 ? requestAnimationFrame(step) : 0;
+      if (t < 1) { gliding = requestAnimationFrame(step); return; }
+      gliding = 0; showGoOn(); if (done) done();
     })(t0);
+    showGoOn();
   }
+  function pinH() { return openPin.offsetHeight || window.innerHeight; }
+  function stopAt(sec, frac) { return sec.offsetTop + (sec.offsetHeight - pinH()) * frac; }
+
+  /* ---------- Continue button: one tap takes the guest to the next part, so nobody has to
+     work out how far to scroll. Inside a scene it plays that scene; elsewhere it moves on
+     by most of a screen. ---------- */
+  function maxScroll() { return document.documentElement.scrollHeight - window.innerHeight; }
+  function nextStop() {
+    var y = window.scrollY, vh = pinH(), stops = [stopAt(openSec, 0.87), stopAt(royalSec, 0.97)], i;
+    if (festSec && F.n > 1) for (i = 0; i < F.n; i++) stops.push(stopAt(festSec, i / (F.n - 1)));
+    if (vowScene && vows.length) for (i = 0; i < vows.length; i++) stops.push(stopAt(vowScene, (i + 0.5) / vows.length));
+    var pinned = [openSec, royalSec, festSec, vowScene].some(function (s) { return s && y >= s.offsetTop - 2 && y < s.offsetTop + s.offsetHeight - vh - 2; });
+    all("main > section").forEach(function (s) { stops.push(s.offsetTop); });
+    var to = maxScroll();
+    stops.forEach(function (v) { if (v > y + 14 && v < to) to = v; });
+    if (!pinned) to = Math.min(to, y + vh * 0.85);
+    return to;
+  }
+  function showGoOn() {
+    if (!goOn) return;
+    goOn.hidden = held || !!gliding || !!autoT || calm() || window.scrollY >= maxScroll() - 6;
+  }
+  function playRoyal() { var to = stopAt(royalSec, 0.97); if (to > window.scrollY + 20) glide(to, 13500 * clamp((to - window.scrollY) / (royalSec.offsetHeight * 0.9))); }
+  if (goOn) goOn.addEventListener("click", function () {
+    var y = window.scrollY, to = nextStop(), vh = pinH();
+    if (Math.abs(to - stopAt(royalSec, 0.97)) < 2) { playRoyal(); return; }
+    if (Math.abs(to - stopAt(openSec, 0.87)) < 2) { openInvite(); return; }
+    glide(to, Math.max(700, Math.min(4500, (to - y) / vh * 1300)));
+  });
+  window.addEventListener("scroll", showGoOn, { passive: true });
   ["wheel", "touchstart", "keydown"].forEach(function (name) { window.addEventListener(name, stopGlide, { passive: true }); });
   /* The page is held on the envelope until the seal is tapped. That tap is what lets the
      browser play the song, so every guest starts with the music on. */
-  var held = false;
+  var held = false; // true while the page waits on the envelope
   function blockMove(e) { if (held) e.preventDefault(); }
   function blockKeys(e) {
     if (held && [" ", "PageDown", "PageUp", "End", "Home", "ArrowDown", "ArrowUp"].indexOf(e.key) > -1 && e.target !== seal) e.preventDefault();
@@ -462,7 +522,7 @@
   }
   function release() {
     if (!held) return;
-    held = false; root.classList.remove("held");
+    held = false; root.classList.remove("held"); showGoOn();
     window.removeEventListener("touchmove", blockMove);
     window.removeEventListener("wheel", blockMove);
     window.removeEventListener("keydown", blockKeys);
@@ -484,7 +544,9 @@
     if (calm()) return;
     var travel = openSec.offsetHeight - (openPin.offsetHeight || window.innerHeight), to = openSec.offsetTop + travel * 0.87;
     var left = (to - window.scrollY) / (travel * 0.87);
-    if (left > 0.02) glide(to, 1500 + 5000 * left);
+    /* after the card has been read for a moment, carry on by itself through the curtains
+       and the palace; any touch, scroll or key press stops it */
+    if (left > 0.02) glide(to, 1500 + 5000 * left, function () { autoT = setTimeout(function () { autoT = 0; playRoyal(); }, 2800); showGoOn(); });
   }
   envbox.addEventListener("click", openInvite);
 

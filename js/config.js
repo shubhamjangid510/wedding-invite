@@ -121,5 +121,8 @@ window.INVITE = {
   },
 
   /* Optional: "assets/audio/music.mp3". Plays on loop from the guest's first tap. */
-  music: "assets/audio/music.mp3"
+  music: "assets/audio/music.mp3",
+  /* Seconds of silence at the start and end of the song file, skipped so the loop has no gap. */
+  musicStart: 0.17,
+  musicEndTrim: 0.92
 };
