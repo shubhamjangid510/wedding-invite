@@ -398,20 +398,27 @@
   var audio = null, musicBtn = $("music");
   function setPlaying(on) { musicBtn.setAttribute("aria-pressed", on ? "true" : "false"); }
   if (C.music) {
-    audio = new Audio(C.music); audio.loop = true; audio.preload = "none";
+    audio = new Audio(C.music); audio.loop = true; audio.preload = "auto";
     musicBtn.hidden = false;
     musicBtn.addEventListener("click", function () {
       if (audio.paused) audio.play().then(function () { setPlaying(true); }).catch(function () {});
       else { audio.pause(); setPlaying(false); }
     });
     document.addEventListener("visibilitychange", function () { if (document.hidden && !audio.paused) { audio.pause(); setPlaying(false); } });
-    /* Phones only allow sound after a tap, so the first tap anywhere starts the song. */
-    var firstTap = function (e) {
-      ["click", "touchend", "keydown"].forEach(function (n) { document.removeEventListener(n, firstTap); });
-      if (musicBtn.contains(e.target) || !audio.paused) return;
-      audio.play().then(function () { setPlaying(true); }).catch(function () {});
+    /* Music is on by default. Browsers refuse sound until the guest has touched the page,
+       so try at once, and keep trying on every touch, tap, key or scroll until it starts.
+       Once the guest pauses it themselves, it stays paused. */
+    var wants = true, tries = ["pointerdown", "touchstart", "touchend", "click", "keydown", "wheel", "scroll"];
+    var tryPlay = function (e) {
+      if (!wants || !audio.paused || (e && musicBtn.contains(e.target))) return;
+      audio.play().then(function () {
+        setPlaying(true);
+        tries.forEach(function (n) { window.removeEventListener(n, tryPlay, true); });
+      }).catch(function () {});
     };
-    ["click", "touchend", "keydown"].forEach(function (n) { document.addEventListener(n, firstTap); });
+    tries.forEach(function (n) { window.addEventListener(n, tryPlay, { capture: true, passive: true }); });
+    musicBtn.addEventListener("click", function () { wants = false; });
+    tryPlay();
   }
 
   /* ---------- Opening: a tap on the seal plays the whole envelope scene by gliding the page
