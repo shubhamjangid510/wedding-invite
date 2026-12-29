@@ -37,7 +37,7 @@
   var order = (C.nameOrder || ["groom", "bride"]).map(function (k) { return C[k] || {}; });
   var a = order[0].short || "", b = order[1].short || "";
   $("names").append(el("span", "", a), el("span", "amp", "&"), el("span", "", b));
-  $("namesEnd").textContent = a + " & " + b;
+  $("namesEnd").append(el("span", "", a), el("span", "amp", "&"), el("span", "", b));
   $("heroNames").append(el("span", "", a), el("span", "amp", "&"), el("span", "", b));
   var mono = (C.monogram || [a.charAt(0), b.charAt(0)]).join(" | ");
   $("mono").textContent = mono;
