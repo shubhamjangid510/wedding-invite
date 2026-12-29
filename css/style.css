@@ -72,7 +72,10 @@ section { position: relative; padding: 96px max(22px, calc(50% - 258px)); text-a
 .open-head .bi .deva { font-size: 21px; }
 .open-head .bi .caps { font-size: 11.5px; }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
-.env-wrap { position: absolute; inset: 0; pointer-events: none; animation: drop 1.3s var(--ease) .2s both, float 5s ease-in-out 1.6s infinite; }
+/* nothing of the envelope shows until its pictures have loaded */
+.env-wrap { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.env-wrap.ready { opacity: 1; animation: drop 1.3s var(--ease) both, float 5s ease-in-out 1.4s infinite; }
+html:not(.js) .env-wrap { opacity: 1; }
 @keyframes drop { from { opacity: 0; transform: translateY(-50px) scale(.94); } }
 @keyframes float { 50% { transform: translateY(calc(var(--idle) * -9px)); } }
 .envbox { position: absolute; left: 50%; top: 54%; width: var(--env); aspect-ratio: 772 / 1050; transform: translate(-50%, -50%); perspective: 1500px; pointer-events: auto; cursor: pointer; will-change: transform; }
@@ -87,8 +90,8 @@ section { position: relative; padding: 96px max(22px, calc(50% - 258px)); text-a
 .flap-front { background: url("../assets/art/envelope.webp") center / 100% 100%; }
 /* main.js swaps the two faces as the flap passes edge-on */
 .flap-back { visibility: hidden; background: var(--gold-lo); }
-.env-flap.open .flap-front { visibility: hidden; }
-.env-flap.open .flap-back { visibility: visible; }
+.env-flap.turned .flap-front { visibility: hidden; }
+.env-flap.turned .flap-back { visibility: visible; }
 .flap-back::before { content: ""; position: absolute; inset: 0; clip-path: polygon(4% 0, 96% 0, 96% 3%, 50% 49.4%, 4% 3%); background: linear-gradient(rgba(20, 3, 8, .05), rgba(20, 3, 8, .3)), #5a1322 url("../assets/art/lining.webp") center top / 62% auto; }
 /* the card is hidden below the envelope's bottom edge until it has slid all the way out */
 .card-clip { position: absolute; inset: 0; z-index: 2; clip-path: inset(-300vh -100vw 2.5% -100vw); }

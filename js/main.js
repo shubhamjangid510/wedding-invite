@@ -268,7 +268,7 @@
     var fall = (gk * G.fall).toFixed(1), fade = (1 - seg(gk, 0.15, 0.7)).toFixed(3);
     flap.style.transform = "translateY(" + fall + "px) rotateX(" + (fk * 180).toFixed(2) + "deg)";
     flap.style.zIndex = fk > 0.5 ? 1 : 4;
-    flap.classList.toggle("open", fk > 0.5);
+    flap.classList.toggle("turned", fk > 0.5);
     envBack.style.transform = envPocket.style.transform = "translateY(" + fall + "px)";
     envBack.style.opacity = envPocket.style.opacity = flap.style.opacity = fade;
     envbox.style.transform = "translate(-50%,-50%) translateY(" + (rk * G.drift).toFixed(1) + "px)";
@@ -332,8 +332,9 @@
   function onScroll() {
     scrollTick = false;
     if (calm()) return;
-    var vh = window.innerHeight;
-    scenes.forEach(function (s) { s.tgt = progress(s.sec, vh); });
+    /* the pinned height does not change when a phone's address bar slides away */
+    var vh = window.innerHeight, pinH = openPin.offsetHeight || vh;
+    scenes.forEach(function (s) { s.tgt = progress(s.sec, pinH); });
     if (!smoothRaf) { lastT = performance.now(); smoothRaf = requestAnimationFrame(smooth); }
     if (vowScene && vows.length) showVow(Math.min(vows.length - 1, Math.floor(progress(vowScene, vh) * vows.length)));
     pars.forEach(function (n) {
@@ -344,7 +345,13 @@
   }
   function queueScroll() { if (!scrollTick) { scrollTick = true; requestAnimationFrame(onScroll); } }
   window.addEventListener("scroll", queueScroll, { passive: true });
-  window.addEventListener("resize", function () { drawAll(); queueScroll(); });
+  /* On phones the address bar sliding away fires a resize with the same width; re-measuring
+     then would make the envelope jump mid-animation, so only a real change of width counts. */
+  var lastW = window.innerWidth, touchy = window.matchMedia("(pointer: coarse)").matches;
+  window.addEventListener("resize", function () {
+    if (touchy && window.innerWidth === lastW) { queueScroll(); return; }
+    lastW = window.innerWidth; drawAll(); queueScroll();
+  });
   if (calm()) vowEls.forEach(function (n) { n.classList.add("on"); }); else showVow(0);
   turnCards();
   drawAll();
@@ -461,10 +468,21 @@
     window.removeEventListener("keydown", blockKeys);
   }
   hold();
+  /* show the envelope only once its pictures are in, so no bare outline flashes first */
+  (function () {
+    var wrap = openSec.querySelector(".env-wrap"), left = 0, done = false;
+    function ready() { if (!done) { done = true; wrap.classList.add("ready"); } }
+    ["assets/art/envelope.webp", "assets/art/seal.webp", "assets/art/lining.webp", "assets/art/arch.webp"].forEach(function (src) {
+      var im = new Image(); left++;
+      im.onload = im.onerror = function () { if (--left === 0) ready(); };
+      im.src = src;
+    });
+    setTimeout(ready, 5000);
+  })();
   function openInvite() {
     release();
     if (calm()) return;
-    var travel = openSec.offsetHeight - window.innerHeight, to = openSec.offsetTop + travel * 0.87;
+    var travel = openSec.offsetHeight - (openPin.offsetHeight || window.innerHeight), to = openSec.offsetTop + travel * 0.87;
     var left = (to - window.scrollY) / (travel * 0.87);
     if (left > 0.02) glide(to, 1500 + 5000 * left);
   }
