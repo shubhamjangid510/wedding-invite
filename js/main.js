@@ -228,7 +228,7 @@
     var vw = window.innerWidth, vh = openPin.offsetHeight || window.innerHeight;
     var E = envbox.offsetWidth, EH = envbox.offsetHeight, Wc = card.offsetWidth, Hc = card.offsetHeight;
     G.k0 = 0.86 * E / Wc;
-    var hk = Hc * G.k0, cy = vh * 0.54;
+    var hk = Hc * G.k0, cy = vh * 0.57;
     G.y0 = -EH / 2 + 0.05 * EH + hk / 2;          /* tucked inside the envelope */
     G.y1 = -EH / 2 - hk / 2 - 0.03 * EH;          /* fully out, just above it */
     G.drift = Math.max(vh * 0.1, 18 - (cy + G.y1 - hk / 2));

@@ -67,8 +67,14 @@ section { position: relative; padding: 96px max(22px, calc(50% - 258px)); text-a
 /* ---------- Scene 1: the envelope. Every moving part is placed by main.js from scroll progress ---------- */
 .open { height: 430vh; padding: 0; overflow: visible; }
 .open-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; --idle: 1; }
-.open-head { position: absolute; top: 7vh; left: 0; right: 0; padding: 0 20px; opacity: var(--head, 1); animation: rise 1s var(--ease) both; }
-.om { font-size: 24px; color: #8a5a14; margin-bottom: 12px; }
+.open-head { position: absolute; top: calc(var(--vh) * 3); left: 0; right: 0; padding: 0 20px; opacity: var(--head, 1); animation: rise 1s var(--ease) both; }
+/* the three idols: Ganesh ji in the middle and a little taller, all standing on one line */
+.idols { --idol: clamp(58px, calc(var(--vh) * 10.5), 120px); position: relative; display: flex; justify-content: center; align-items: flex-end; gap: clamp(16px, 6vw, 44px); margin-bottom: 8px; }
+.idols::before { content: ""; position: absolute; left: 50%; bottom: -6%; width: min(86vw, 420px); height: 120%; transform: translateX(-50%); background: radial-gradient(ellipse at 50% 70%, rgba(217, 181, 106, .32), transparent 68%); pointer-events: none; }
+.idols img { position: relative; width: auto; max-width: none; filter: drop-shadow(0 5px 6px rgba(90, 26, 38, .28)); }
+.idols .side { height: var(--idol); }
+.idols .mid { height: calc(var(--idol) * 1.16); }
+.om { font-size: 22px; line-height: 1.3; color: #8a5a14; margin-bottom: 6px; }
 .open-head .bi .deva { font-size: 21px; }
 .open-head .bi .caps { font-size: 11.5px; }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
@@ -78,7 +84,7 @@ section { position: relative; padding: 96px max(22px, calc(50% - 258px)); text-a
 html:not(.js) .env-wrap { opacity: 1; }
 @keyframes drop { from { opacity: 0; transform: translateY(-50px) scale(.94); } }
 @keyframes float { 50% { transform: translateY(calc(var(--idle) * -9px)); } }
-.envbox { position: absolute; left: 50%; top: 54%; width: var(--env); aspect-ratio: 772 / 1050; transform: translate(-50%, -50%); perspective: 1500px; pointer-events: auto; cursor: pointer; will-change: transform; }
+.envbox { position: absolute; left: 50%; top: 57%; width: var(--env); aspect-ratio: 772 / 1050; transform: translate(-50%, -50%); perspective: 1500px; pointer-events: auto; cursor: pointer; will-change: transform; }
 .env-back, .env-pocket, .env-flap { position: absolute; inset: 0; will-change: transform, opacity; }
 .env-back { inset: 0 1.5% 1.5%; z-index: 1; border-radius: 3px; background: linear-gradient(rgba(20, 3, 8, .62), rgba(20, 3, 8, .3) 55%, rgba(20, 3, 8, .5)), #4a0f1c url("../assets/art/lining.webp") center top / 62% auto; box-shadow: 0 22px 36px rgba(60, 10, 20, .38); }
 .env-pocket { z-index: 3; background: url("../assets/art/envelope.webp") center / 100% 100%; clip-path: polygon(0 3.4%, 48% 51.6%, 50% 53.2%, 52% 51.6%, 100% 3.4%, 100% 100%, 0 100%); }
