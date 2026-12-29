@@ -206,9 +206,9 @@ html:not(.js) .env-wrap { opacity: 1; }
 .invite-line { max-width: 30ch; margin: 0 auto; font-style: italic; text-wrap: balance; }
 .people { display: flex; flex-direction: column; align-items: center; gap: 26px; margin-top: 54px; }
 .person { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.person .pic { width: 210px; height: 276px; margin-bottom: 26px; }
-.person .pic img { transform: scale(1.5); transform-origin: 50% 42%; transition: transform 2s var(--ease) .1s; }
-.person .pic.in img { transform: scale(1.14); }
+.person .pic { width: 214px; height: 392px; margin-bottom: 26px; }
+.person .pic img { transform: scale(1.3); transform-origin: 50% 48%; transition: transform 2s var(--ease) .1s; }
+.person .pic.in img { transform: scale(1.07); }
 .person h3 { font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.15; overflow-wrap: anywhere; }
 .person .rel { margin-top: 10px; font-family: var(--caps); font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
 .person .rel .deva { font-size: 15px; letter-spacing: 0; }
