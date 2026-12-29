@@ -437,7 +437,31 @@
     })(t0);
   }
   ["wheel", "touchstart", "keydown"].forEach(function (name) { window.addEventListener(name, stopGlide, { passive: true }); });
+  /* The page is held on the envelope until the seal is tapped. That tap is what lets the
+     browser play the song, so every guest starts with the music on. */
+  var held = false;
+  function blockMove(e) { if (held) e.preventDefault(); }
+  function blockKeys(e) {
+    if (held && [" ", "PageDown", "PageUp", "End", "Home", "ArrowDown", "ArrowUp"].indexOf(e.key) > -1 && e.target !== seal) e.preventDefault();
+  }
+  function hold() {
+    held = true; root.classList.add("held");
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+    window.addEventListener("touchmove", blockMove, { passive: false });
+    window.addEventListener("wheel", blockMove, { passive: false });
+    window.addEventListener("keydown", blockKeys);
+  }
+  function release() {
+    if (!held) return;
+    held = false; root.classList.remove("held");
+    window.removeEventListener("touchmove", blockMove);
+    window.removeEventListener("wheel", blockMove);
+    window.removeEventListener("keydown", blockKeys);
+  }
+  hold();
   function openInvite() {
+    release();
     if (calm()) return;
     var travel = openSec.offsetHeight - window.innerHeight, to = openSec.offsetTop + travel * 0.87;
     var left = (to - window.scrollY) / (travel * 0.87);
