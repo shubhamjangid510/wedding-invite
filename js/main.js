@@ -482,26 +482,37 @@
      by most of a screen. ---------- */
   function maxScroll() { return document.documentElement.scrollHeight - window.innerHeight; }
   function nextStop() {
-    var y = window.scrollY, vh = pinH(), stops = [stopAt(openSec, 0.87), stopAt(royalSec, 0.97)], i;
-    if (festSec && F.n > 1) for (i = 0; i < F.n; i++) stops.push(stopAt(festSec, i / (F.n - 1)));
-    if (vowScene && vows.length) for (i = 0; i < vows.length; i++) stops.push(stopAt(vowScene, (i + 0.5) / vows.length));
-    var pinned = [openSec, royalSec, festSec, vowScene].some(function (s) { return s && y >= s.offsetTop - 2 && y < s.offsetTop + s.offsetHeight - vh - 2; });
+    var y = window.scrollY, vh = pinH(), end = maxScroll(), i;
+    var pins = [openSec, royalSec, festSec, vowScene].filter(Boolean);
+    var tops = pins.map(function (s) { return s.offsetTop; });
+    var stops = [stopAt(openSec, 0.87), stopAt(royalSec, 0.97)];
+    if (festSec && F.n > 1) for (i = 1; i < F.n; i++) stops.push(stopAt(festSec, i / (F.n - 1)));
+    /* the first vow is already showing when its scene arrives, so its stops start at the second */
+    if (vowScene && vows.length) for (i = 1; i < vows.length; i++) stops.push(stopAt(vowScene, (i + 0.4) / vows.length));
     all("main > section").forEach(function (s) { stops.push(s.offsetTop); });
-    var to = maxScroll();
-    stops.forEach(function (v) { if (v > y + 14 && v < to) to = v; });
-    if (!pinned) to = Math.min(to, y + vh * 0.85);
+    /* inside a pinned scene (a few pixels of slack, since a glide can land a hair short) */
+    var pinned = pins.some(function (s) { return y >= s.offsetTop - 8 && y <= s.offsetTop + s.offsetHeight - vh + 2; });
+    /* a stop counts only if reaching it brings something new on screen; the start of a pinned
+       scene always counts, so its first card or vow is never skipped */
+    var to = end;
+    stops.forEach(function (v) {
+      var near = pinned || tops.indexOf(v) > -1 ? 14 : vh * 0.3;
+      if (v > y + near && v < to) to = v;
+    });
+    /* ordinary sections move on by most of a screen, but never stop just short of the next stop */
+    if (!pinned && to - (y + vh * 0.85) > vh * 0.3) to = y + vh * 0.85;
+    if (end - to < vh * 0.25) to = end;
     return to;
   }
   function showGoOn() {
     if (!goOn) return;
-    goOn.hidden = held || !!gliding || !!autoT || calm() || window.scrollY >= maxScroll() - 6;
+    goOn.hidden = held || calm() || window.scrollY >= maxScroll() - 6;
   }
-  function playRoyal() { var to = stopAt(royalSec, 0.97); if (to > window.scrollY + 20) glide(to, 13500 * clamp((to - window.scrollY) / (royalSec.offsetHeight * 0.9))); }
+  function playRoyal(quick) { var to = stopAt(royalSec, 0.97); if (to > window.scrollY + 20) glide(to, (quick ? 5200 : 9500) * Math.max(0.25, clamp((to - window.scrollY) / (royalSec.offsetHeight * 0.9)))); }
   if (goOn) goOn.addEventListener("click", function () {
-    var y = window.scrollY, to = nextStop(), vh = pinH();
-    if (Math.abs(to - stopAt(royalSec, 0.97)) < 2) { playRoyal(); return; }
-    if (Math.abs(to - stopAt(openSec, 0.87)) < 2) { openInvite(); return; }
-    glide(to, Math.max(700, Math.min(4500, (to - y) / vh * 1300)));
+    var hurry = !!gliding || !!autoT, y = window.scrollY, to = nextStop(), vh = pinH();
+    if (Math.abs(to - stopAt(royalSec, 0.97)) < 2) { playRoyal(hurry); return; }
+    glide(to, Math.max(600, Math.min(3000, (to - y) / vh * 1000)) * (hurry ? 0.6 : 1));
   });
   window.addEventListener("scroll", showGoOn, { passive: true });
   ["wheel", "touchstart", "keydown"].forEach(function (name) { window.addEventListener(name, stopGlide, { passive: true }); });
@@ -532,12 +543,12 @@
   (function () {
     var wrap = openSec.querySelector(".env-wrap"), left = 0, done = false;
     function ready() { if (!done) { done = true; wrap.classList.add("ready"); } }
-    ["assets/art/envelope.webp", "assets/art/seal.webp", "assets/art/lining.webp", "assets/art/arch.webp"].forEach(function (src) {
+    ["assets/art/envelope.webp", "assets/art/seal.webp"].forEach(function (src) {
       var im = new Image(); left++;
       im.onload = im.onerror = function () { if (--left === 0) ready(); };
       im.src = src;
     });
-    setTimeout(ready, 5000);
+    setTimeout(ready, 2500);
   })();
   function openInvite() {
     release();
@@ -546,7 +557,7 @@
     var left = (to - window.scrollY) / (travel * 0.87);
     /* after the card has been read for a moment, carry on by itself through the curtains
        and the palace; any touch, scroll or key press stops it */
-    if (left > 0.02) glide(to, 1500 + 5000 * left, function () { autoT = setTimeout(function () { autoT = 0; playRoyal(); }, 2800); showGoOn(); });
+    if (left > 0.02) glide(to, 1100 + 3300 * left, function () { autoT = setTimeout(function () { autoT = 0; playRoyal(); }, 1500); showGoOn(); });
   }
   envbox.addEventListener("click", openInvite);
 

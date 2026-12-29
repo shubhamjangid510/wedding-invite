@@ -24,7 +24,7 @@ window.INVITE = {
     relation: "सुपुत्री · Daughter of",
     parents: "Shri Rajesh & Smt. Anju",
     grandRelation: "सुपौत्री · Granddaughter of",
-    grandparents: "Late Shri Damodar Ji & Smt. Rampyari Devi",
+    grandparents: "Late Shri Damodar Prasad Ji & Smt. Rampyari Devi",
     city: "",
     photo: "assets/img/bride.webp"
   },

@@ -80,7 +80,7 @@ section { position: relative; padding: 96px max(22px, calc(50% - 258px)); text-a
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 /* nothing of the envelope shows until its pictures have loaded */
 .env-wrap { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
-.env-wrap.ready { opacity: 1; animation: drop 1.3s var(--ease) both, float 5s ease-in-out 1.4s infinite; }
+.env-wrap.ready { opacity: 1; animation: drop .8s var(--ease) both, float 5s ease-in-out .9s infinite; }
 html:not(.js) .env-wrap { opacity: 1; }
 @keyframes drop { from { opacity: 0; transform: translateY(-50px) scale(.94); } }
 @keyframes float { 50% { transform: translateY(calc(var(--idle) * -9px)); } }
@@ -122,7 +122,7 @@ html:not(.js) .env-wrap { opacity: 1; }
 .seal::after { content: ""; position: absolute; inset: -12%; border-radius: 50%; border: 1px solid rgba(166, 124, 46, .8); animation: ring 2.4s ease-out infinite; }
 @keyframes ring { from { transform: scale(.82); opacity: .9; } to { transform: scale(1.4); opacity: 0; } }
 .seal:focus-visible { outline: 3px solid var(--ink); outline-offset: 8px; }
-.hint { position: absolute; left: 0; right: 0; bottom: 5vh; padding: 0 20px; opacity: var(--head, 1); animation: rise 1s var(--ease) 1s both; }
+.hint { position: absolute; left: 0; right: 0; bottom: 5vh; padding: 0 20px; opacity: var(--head, 1); animation: rise .7s var(--ease) .25s both; }
 .hint .deva { font-size: 18px; text-wrap: balance; }
 .hint .caps { animation: breathe 2.4s ease-in-out infinite; }
 @keyframes breathe { 50% { opacity: .4; } }
@@ -383,9 +383,9 @@ html:not(.js) .env-wrap { opacity: 1; }
 .names-end .amp { font-family: var(--body); font-style: italic; font-size: .8em; margin: 0 .32em; }
 
 /* Continue button: always within reach, one tap moves to the next part */
-.go-on { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 8; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 7px 18px 7px 20px; border-radius: 999px; border: 1px solid var(--gold); background: rgba(46, 7, 16, .9); color: var(--gold-hi); cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, .4), 0 0 0 4px rgba(217, 181, 106, .14); -webkit-tap-highlight-color: transparent; animation: goPulse 2.6s ease-in-out infinite; }
+.go-on { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 8; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 6px 16px 6px 18px; border-radius: 999px; border: 1px solid var(--gold); background: rgba(46, 7, 16, .9); color: var(--gold-hi); cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, .4), 0 0 0 4px rgba(217, 181, 106, .14); -webkit-tap-highlight-color: transparent; animation: goPulse 2.6s ease-in-out infinite; }
 .go-on[hidden] { display: none; }
-.go-on .deva { font-size: 17px; line-height: 1.2; }
+.go-on .deva { font-size: 14px; line-height: 1.2; }
 .go-on .caps { font-size: 9.5px; letter-spacing: .2em; color: var(--gold); }
 .go-on svg { animation: nudge 1.6s ease-in-out infinite; }
 .go-on:hover, .go-on:focus-visible { background: var(--gold); color: var(--wine); outline: none; }
